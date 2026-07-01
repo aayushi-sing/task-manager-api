@@ -1,0 +1,31 @@
+# Environment variables -- NEVER commit this, it contains passwords and secret keys
+.env
+.env.*
+
+
+# Python virtual environment
+venv/
+env/
+.venv/
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Pytest cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE / editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
