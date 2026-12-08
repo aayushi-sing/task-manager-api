@@ -125,7 +125,7 @@ CREATE DATABASE taskdb_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 ### 5. Configure environment
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` (`cp .env.example .env`) and fill in your values.
 ```env
 DATABASE_URL=mysql+pymysql://root:yourpassword@localhost:3306/taskdb
 TEST_DATABASE_URL=mysql+pymysql://root:yourpassword@localhost:3306/taskdb_test
