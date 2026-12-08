@@ -1,10 +1,8 @@
-# Enterprise Task Management API
+# Task Management API
 
 ![CI](https://github.com/aayushi-sing/task-manager-api/actions/workflows/ci.yml/badge.svg)
 
-A production-grade REST API for collaborative task management, built with **FastAPI**, **SQLAlchemy**, and **MySQL**. Features JWT authentication, role-based access control, category management, advanced filtering, and a full pytest test suite.
-
-Built as a portfolio project demonstrating real backend engineering practices.
+A REST API for collaborative task management, built with **FastAPI**, **SQLAlchemy**, and **MySQL**. Features JWT authentication, role-based access control, category management, advanced filtering, and a full pytest test suite.
 
 ---
 
@@ -198,7 +196,7 @@ pytest tests/test_tasks.py -v
 | `category_id` | int | `?category_id=1` |
 | `assigned_to_id` | int | `?assigned_to_id=3` |
 | `created_by_id` | int | `?created_by_id=2` |
-| `due_before` | datetime | `?due_before=2026-12-01T00:00:00` |
+| `due_before` | datetime | `?due_before=2030-01-01T00:00:00` |
 | `sort_by` | enum | `?sort_by=due_date` |
 | `order` | enum | `?order=asc` |
 | `page` | int | `?page=2` |
