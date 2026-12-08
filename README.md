@@ -158,6 +158,13 @@ pytest tests/ -v
 
 Expected output: **51 passed**.
 
+The test suite covers **93%** of statements in `app`. To generate the coverage report locally, install `pytest-cov` and run:
+
+```bash
+python -m pip install pytest-cov
+pytest tests/ -v --cov=app --cov-report=term-missing
+```
+
 Run a single file:
 ```bash
 pytest tests/test_auth.py -v
