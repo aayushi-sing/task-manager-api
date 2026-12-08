@@ -26,7 +26,7 @@ load_dotenv()
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import user, task, comment, category  # noqa: F401
+from app.models import user, task, category  # noqa: F401
 
 # ---------------------------------------------------------------------------
 # Test database setup
@@ -57,7 +57,6 @@ def clean_tables():
     yield
     with test_engine.connect() as conn:
         conn.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
-        conn.execute(text("DELETE FROM comments"))
         conn.execute(text("DELETE FROM tasks"))
         conn.execute(text("DELETE FROM categories"))
         conn.execute(text("DELETE FROM users"))

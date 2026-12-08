@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.database import Base, engine
-from app.models import user, task, comment, category  # noqa: F401 -- imports ensure models are registered with Base
+from app.models import user, task, category  # noqa: F401 -- imports ensure models are registered with Base
 from app.routers import auth, tasks, categories, dashboard  # noqa: F401 -- imports ensure routers are registered with FastAPI
 
 app = FastAPI(

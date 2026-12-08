@@ -56,7 +56,4 @@ class Task(Base):
     creator = relationship(
         "User", back_populates="tasks_created", foreign_keys=[created_by_id]
     )
-    comments = relationship(
-        "Comment", back_populates="task", cascade="all, delete-orphan"
-    )
     category_obj = relationship("Category", back_populates="tasks")

@@ -63,8 +63,7 @@ task-manager-api/
 │   ├── models/
 │   │   ├── user.py           # User model with role enum
 │   │   ├── task.py           # Task model with priority/status enums
-│   │   ├── category.py       # Category model
-│   │   └── comment.py        # Comment model (placeholder)
+│   │   └── category.py       # Category model
 │   ├── routers/
 │   │   ├── auth.py           # /auth/register, /auth/login, /auth/me
 │   │   ├── tasks.py          # /tasks CRUD + filtering

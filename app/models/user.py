@@ -41,12 +41,9 @@ class User(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-    # Relationships to tasks and comments -- safe to resolve now that
-    # Task and Comment models exist (Step 3).
     tasks_assigned = relationship(
         "Task", back_populates="assignee", foreign_keys="Task.assigned_to_id"
     )
     tasks_created = relationship(
         "Task", back_populates="creator", foreign_keys="Task.created_by_id"
     )
-    comments = relationship("Comment", back_populates="author")
