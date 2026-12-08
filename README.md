@@ -251,3 +251,12 @@ pytest tests/test_tasks.py -v
 | `ALGORITHM` | No | JWT algorithm (default: HS256) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Token TTL (default: 60) |
 | `TEST_DATABASE_URL` | For tests | Separate MySQL DB for pytest |
+
+---
+
+## Design Decisions
+
+- **JWT authentication:** stateless tokens keep the API simple to scale and easy to test. The user and their role are loaded from the database on every request, so role changes take effect immediately.
+- **Role checks as reusable dependencies:** `require_role(...)` in `app/auth/dependencies.py` is a dependency factory that gates routes by role, so unauthorized requests never reach route logic. Finer rules, such as employees seeing only assigned tasks, are enforced in the task router.
+- **Categories can't be deleted while tasks use them:** deleting would orphan task data or cascade-delete tasks, so the API returns `409 Conflict` and asks the caller to reassign the tasks first.
+- **Separate test database:** tests run against their own MySQL database and clean up between tests, so they never touch development data.
