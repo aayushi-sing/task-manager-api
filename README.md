@@ -31,7 +31,7 @@ A REST API for collaborative task management, built with **FastAPI**, **SQLAlche
 - **Advanced Filtering** — filter tasks by status, priority, category, assignee, creator, due date, and free-text search
 - **Pagination & Sorting** — page/limit controls with sort by created date, due date, priority, or title
 - **Dashboard API** — aggregated stats (total, completed, pending, overdue, high-priority) with category breakdown
-- **51 Automated Tests** — full pytest suite covering auth, CRUD, RBAC, filtering, and dashboard
+- **51 Automated Tests** — 93% code coverage across auth, CRUD, RBAC, filtering, and dashboard
 
 ---
 
