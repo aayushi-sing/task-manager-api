@@ -3,7 +3,7 @@ from sqlalchemy import text
 
 from app.database import Base, engine
 from app.models import user, task, category  # noqa: F401 -- imports ensure models are registered with Base
-from app.routers import auth, tasks, categories, dashboard  # noqa: F401 -- imports ensure routers are registered with FastAPI
+from app.routers import auth, tasks, categories, dashboard, users
 
 app = FastAPI(
     title="Enterprise Task Management API",
@@ -19,6 +19,7 @@ app = FastAPI(
 Base.metadata.create_all(bind=engine)
 
 app.include_router(auth.router)
+app.include_router(users.router)
 app.include_router(tasks.router)
 app.include_router(categories.router)
 app.include_router(dashboard.router)

@@ -24,9 +24,11 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 load_dotenv() 
 
+from app.auth.security import hash_password
 from app.database import Base, get_db
 from app.main import app
 from app.models import user, task, category  # noqa: F401
+from app.models.user import User, UserRole
 
 # ---------------------------------------------------------------------------
 # Test database setup
@@ -89,18 +91,18 @@ def client():
 # User + authenticated client fixtures
 # ---------------------------------------------------------------------------
 
-def _register_and_login(email: str, password: str, role: str) -> dict:
-    """Helper: register a user and return their token + user data.
-    Creates its own client instance so it doesn't share state."""
-    c = TestClient(app)
-    reg_resp = c.post("/auth/register", json={
-        "email": email,
-        "full_name": f"Test {role.capitalize()}",
-        "password": password,
-        "role": role,
-    })
-    assert reg_resp.status_code == 201, f"Registration failed: {reg_resp.json()}"
+def _create_and_login(email: str, password: str, role: UserRole) -> dict:
+    """Seed a user with the requested role, then log in through the API."""
+    with TestingSessionLocal() as db:
+        db.add(User(
+            email=email,
+            full_name=f"Test {role.value.capitalize()}",
+            hashed_password=hash_password(password),
+            role=role,
+        ))
+        db.commit()
 
+    c = TestClient(app)
     login_resp = c.post("/auth/login", data={
         "username": email,
         "password": password,
@@ -108,26 +110,30 @@ def _register_and_login(email: str, password: str, role: str) -> dict:
     assert login_resp.status_code == 200, f"Login failed: {login_resp.json()}"
 
     token = login_resp.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    profile = c.get("/auth/me", headers=headers)
+    assert profile.status_code == 200, f"Profile lookup failed: {profile.json()}"
+    assert profile.json()["role"] == role.value
     return {
-        "user": reg_resp.json(),
+        "user": profile.json(),
         "token": token,
-        "headers": {"Authorization": f"Bearer {token}"},
+        "headers": headers,
     }
 
 
 @pytest.fixture()
 def admin():
-    return _register_and_login("admin@test.com", "password123", "admin")
+    return _create_and_login("admin@test.com", "password123", UserRole.ADMIN)
 
 
 @pytest.fixture()
 def manager():
-    return _register_and_login("manager@test.com", "password123", "manager")
+    return _create_and_login("manager@test.com", "password123", UserRole.MANAGER)
 
 
 @pytest.fixture()
 def employee():
-    return _register_and_login("employee@test.com", "password123", "employee")
+    return _create_and_login("employee@test.com", "password123", UserRole.EMPLOYEE)
 
 
 @pytest.fixture()

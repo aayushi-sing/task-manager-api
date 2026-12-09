@@ -17,6 +17,16 @@ class TestRegistration:
         assert data["role"] == "employee"
         assert "hashed_password" not in data  # must never leak
 
+    def test_register_ignores_submitted_admin_role(self, client):
+        resp = client.post("/auth/register", json={
+            "email": "new@example.com",
+            "full_name": "New User",
+            "password": "password123",
+            "role": "admin",
+        })
+        assert resp.status_code == 201
+        assert resp.json()["role"] == "employee"
+
     def test_register_duplicate_email(self, client):
         payload = {
             "email": "dup@example.com",
