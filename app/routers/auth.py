@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import get_current_user
 from app.auth.security import create_access_token, hash_password, verify_password
 from app.database import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.user import Token, UserCreate, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -13,15 +13,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(user_in: UserCreate, db: Session = Depends(get_db)):
-    """
-    Register a new user.
-
-    Note: in a real production system you'd likely restrict who can
-    set `role` to anything other than EMPLOYEE on self-registration
-    (e.g. admins get created via a separate, protected process). We're
-    keeping it open here for simplicity while you build/test, and can
-    lock it down later once role-based access (Step 5) is in place.
-    """
+    """Register a new employee."""
     existing_user = db.query(User).filter(User.email == user_in.email).first()
     if existing_user:
         raise HTTPException(
@@ -33,7 +25,7 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
         email=user_in.email,
         full_name=user_in.full_name,
         hashed_password=hash_password(user_in.password),
-        role=user_in.role,
+        role=UserRole.EMPLOYEE,
     )
     db.add(new_user)
     db.commit()

@@ -31,7 +31,7 @@ A REST API for collaborative task management, built with **FastAPI**, **SQLAlche
 - **Advanced Filtering** — filter tasks by status, priority, category, assignee, creator, due date, and free-text search
 - **Pagination & Sorting** — page/limit controls with sort by created date, due date, priority, or title
 - **Dashboard API** — aggregated stats (total, completed, pending, overdue, high-priority) with category breakdown
-- **51 Automated Tests** — 93% code coverage across auth, CRUD, RBAC, filtering, and dashboard
+- **59 Automated Tests** — 93% statement coverage across auth, role changes, CRUD, filtering, and dashboard
 
 ---
 
@@ -42,13 +42,20 @@ A REST API for collaborative task management, built with **FastAPI**, **SQLAlche
 | View all tasks | ✅ | ✅ | ❌ |
 | View assigned tasks | ✅ | ✅ | ✅ |
 | Create task | ✅ | ✅ | ❌ |
-| Assign task | ✅ Manager/Employee | ✅ Employee only | ❌ |
-| Edit any task | ✅ | ❌ | ❌ |
-| Edit own task | ✅ | ✅ | ❌ |
-| Update task status | ✅ | ✅ | ✅ Assigned only |
+| Assign task | ✅ To Managers or Employees | ✅ To Employees, when creating a task or updating one they created | ❌ |
+| Edit task fields | ✅ Any task | ✅ Only tasks they created | ✅ Only status and description on tasks assigned to them |
+| Update task status | ✅ Any task | ✅ Only tasks they created | ✅ Only tasks assigned to them |
 | Delete task | ✅ | ❌ | ❌ |
 | Manage categories | ✅ | ✅ | ❌ |
 | View categories | ✅ | ✅ | ✅ |
+
+### Roles and registration
+
+Public registration always creates an Employee account and ignores a submitted role.
+Admins can promote or demote users with `PATCH /users/{user_id}/role` and a JSON
+body such as `{"role": "manager"}`. The updated role takes effect on the user's
+next request. The API returns `409 Conflict` if the last Admin tries to demote
+themselves. Create the first Admin with `scripts/create_admin.py` during setup.
 
 ---
 
@@ -56,6 +63,9 @@ A REST API for collaborative task management, built with **FastAPI**, **SQLAlche
 
 ```
 task-manager-api/
+├── .github/
+│   └── workflows/
+│       └── ci.yml            # GitHub Actions test workflow
 ├── app/
 │   ├── auth/
 │   │   ├── dependencies.py   # JWT verification, role enforcement
@@ -66,6 +76,7 @@ task-manager-api/
 │   │   └── category.py       # Category model
 │   ├── routers/
 │   │   ├── auth.py           # /auth/register, /auth/login, /auth/me
+│   │   ├── users.py          # Admin-only role changes
 │   │   ├── tasks.py          # /tasks CRUD + filtering
 │   │   ├── categories.py     # /categories CRUD
 │   │   └── dashboard.py      # /dashboard aggregation
@@ -79,12 +90,15 @@ task-manager-api/
 │   └── main.py               # FastAPI app, router registration
 ├── tests/
 │   ├── conftest.py           # Fixtures, test DB setup
-│   ├── test_auth.py          # 11 auth tests
+│   ├── test_auth.py          # 12 auth tests
 │   ├── test_tasks.py         # 23 task tests
 │   ├── test_categories.py    # 11 category tests
-│   └── test_dashboard.py     # 6 dashboard tests
+│   ├── test_dashboard.py     # 6 dashboard tests
+│   └── test_users.py         # 7 role change tests
+├── scripts/
+│   └── create_admin.py       # Create the first Admin account
 ├── requirements.txt
-├── .env                      # Not committed (see .env.example)
+├── .env.example              # Configuration template
 └── README.md
 ```
 
@@ -140,7 +154,21 @@ Generate a secure secret key:
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-### 6. Run the server
+### 6. Create the first Admin
+
+Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in your local `.env` or
+shell environment. From the repository root, run:
+
+```bash
+python -m scripts.create_admin
+```
+
+The command also accepts `--email`, `--password`, and `--name` arguments, which
+take precedence over environment variables. Use environment variables or the
+local `.env` to keep the password out of your command history. The script uses
+the application's password hasher and exits if the email already exists.
+
+### 7. Run the server
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -156,7 +184,7 @@ Interactive docs at `http://localhost:8000/docs`.
 pytest tests/ -v
 ```
 
-Expected output: **51 passed**.
+Expected output: **59 passed**.
 
 The test suite covers **93%** of statements in `app`. To generate the coverage report locally, install `pytest-cov` and run:
 
@@ -182,6 +210,12 @@ pytest tests/test_tasks.py -v
 | POST | `/auth/register` | None | Register a new user |
 | POST | `/auth/login` | None | Login and receive JWT |
 | GET | `/auth/me` | Required | Get current user profile |
+
+### Users
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| PATCH | `/users/{user_id}/role` | Admin only | Set a user's role to `admin`, `manager`, or `employee` |
 
 ### Tasks
 
